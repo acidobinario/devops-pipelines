@@ -1,0 +1,74 @@
+name: Go CI
+
+# Shared Go pipeline: templ generation, format/vet, tests with optional
+# Postgres, build. Runs in the CALLER's context. Conventions:
+#   - Go version comes from the caller's go.mod (go-version-file).
+#   - templ is installed at the version pinned in go.mod, when present.
+#   - A Postgres service is always provided via TEST_DATABASE_URL; repos
+#     whose tests don't use it only pay ~10s of container startup.
+#   - -p 1 serializes packages so integration tests share the one database.
+
+on:
+  workflow_call:
+
+permissions: {}
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  test:
+    name: Test & Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_DB: fotomica_test
+          POSTGRES_USER: fotomica
+          POSTGRES_PASSWORD: fotomica
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Install templ (version pinned in go.mod)
+        run: |
+          v=$(go list -m -f '{{.Version}}' github.com/a-h/templ 2>/dev/null || true)
+          if [ -n "$v" ]; then
+            go install github.com/a-h/templ/cmd/templ@"$v"
+          else
+            echo "no templ in go.mod, skipping"
+          fi
+
+      - name: Generate templates
+        run: command -v templ >/dev/null && templ generate || echo "no templ, skipping"
+
+      - name: Format check
+        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Tests
+        env:
+          TEST_DATABASE_URL: postgres://fotomica:fotomica@localhost:5432/fotomica_test?sslmode=disable
+        run: go test -race -count=1 -p 1 ./...
+
+      - name: Build
+        run: go build ./...
