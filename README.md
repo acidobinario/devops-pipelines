@@ -95,6 +95,7 @@ concurrency:
 jobs:
   security:
     uses: OWNER/devops-pipelines/.github/workflows/security.yml@v1
+    permissions: { contents: read, pull-requests: read }
   ci:
     needs: security
     uses: OWNER/devops-pipelines/.github/workflows/ci-go.yml@v1
@@ -111,6 +112,10 @@ Notes for callers:
   only repo-specific part of the pipeline.
 - Caller-level `env:` does **not** propagate into called workflows (GitHub
   behavior); the shared workflows carry their own.
+- Caller jobs must grant what the called workflows keep: `pull-requests: read`
+  for `security.yml` (gitleaks reads PR commits), `packages: write` for the
+  push job of `build-push-ghcr.yml`. GitHub fails the run at startup
+  otherwise — called workflows can only downgrade permissions, never elevate.
 - Pin `@v1` for automatic fixes, or a full SHA to freeze.
 - A private, scheduled drift-check workflow (in a private infra repo) audits
   that every service repo still points at `@v1` and reports stragglers.

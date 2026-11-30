@@ -43,4 +43,7 @@ jobs:
 
   security-wiring:
     name: security.yml wiring test
+    permissions:
+      contents: read
+      pull-requests: read # gitleaks job needs it; callers must grant it
     uses: ./.github/workflows/security.yml
