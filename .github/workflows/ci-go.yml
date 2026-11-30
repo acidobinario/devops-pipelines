@@ -65,7 +65,7 @@ jobs:
           unformatted=$(gofmt -l .)
           if [ -n "$unformatted" ]; then
             echo "::error::These files are not gofmt-formatted:"
-            gofmt -d $unformatted
+            gofmt -d "$unformatted"
             exit 1
           fi
 
