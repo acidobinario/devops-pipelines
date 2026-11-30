@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.png" alt="Fotomica DevSecOps Cloud" width="360">
+</p>
+
 # devops-pipelines
 
 Centralized CI/CD and DevSecOps pipelines for a fleet of **private** service
