@@ -58,7 +58,7 @@ is versioned with the `v1` tag.
 
 | Workflow | Trigger | What it does |
 |---|---|---|
-| `security.yml` | `workflow_call` | Gitleaks (full history), gosec + govulncheck (Go SAST), Trivy fs scan, Hadolint, **custom Checkov check: every Dockerfile base image pinned by `@sha256:` digest (CKV_CUMPLO_1)** — jobs auto-enable from `go.mod`/`package.json`/`Dockerfile` presence |
+| `security.yml` | `workflow_call` | Gitleaks (full history), gosec + govulncheck (Go SAST), Trivy fs scan, Hadolint, **custom Checkov check: every Dockerfile base image pinned by `@sha256:` digest (CKV_DOCKERSEC_1)** — jobs auto-enable from `go.mod`/`package.json`/`Dockerfile` presence |
 | `ci-go.yml` | `workflow_call` | templ generation (version from `go.mod`), gofmt/vet, `go test -race` with a Postgres service, build |
 | `build-push-ghcr.yml` | `workflow_call` | Docker build → push to ghcr.io (tags via docker/metadata-action) → **Trivy scan of the pushed image by digest**; exposes the digest as output for deploy jobs |
 | `ci-selftest.yml` | push/PR | The repo's own CI: actionlint, the custom Checkov check run against a fixture Dockerfile, and a self-call of `security.yml` to prove the wiring — an integration test for the pipelines |
@@ -75,12 +75,12 @@ is versioned with the `v1` tag.
 - **Scan the artifact, not the intention**: the container scan targets the
   pushed image **by digest**, so it checks exactly what will be deployed
   even when a mutable tag has already moved on.
-- **Reproducible base images**: a custom Checkov check (`CKV_CUMPLO_1`,
+- **Reproducible base images**: a custom Checkov check (`CKV_DOCKERSEC_1`,
   `checkov/checks/`) fails any `FROM` not pinned by digest — a tag (even
   `node:26-slim`) can be re-pointed upstream, a digest can't. `scratch`,
   stage aliases and `--platform` are handled. Bypass a specific image with a
   comment line above the `FROM`:
-  `# checkov:skip=CKV_CUMPLO_1: <reason>`
+  `# checkov:skip=CKV_DOCKERSEC_1: <reason>`
 - **Convention over configuration**: stack detection means a new repo opts
   in by existing, not by editing a matrix.
 

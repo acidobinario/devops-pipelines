@@ -112,10 +112,10 @@ jobs:
           failure-threshold: error
 
       # Base-image supply chain: tags are mutable upstream, digests are not.
-      # Custom check CKV_CUMPLO_1 (checkov/checks/) fails any FROM that is not
+      # Custom check CKV_DOCKERSEC_1 (checkov/checks/) fails any FROM that is not
       # pinned by @sha256:. Bypass an individual image with a comment line
       # above the FROM:
-      #   # checkov:skip=CKV_CUMPLO_1: <reason>
+      #   # checkov:skip=CKV_DOCKERSEC_1: <reason>
       # shortcut: checks are versioned with the v1 tag; callers pinned to another ref must keep them in sync manually
       - name: Checkout shared checks
         if: needs.detect.outputs.docker == 'true'
@@ -128,4 +128,4 @@ jobs:
         if: needs.detect.outputs.docker == 'true'
         run: |
           python3 -m pip install --quiet "checkov==3.4.12"
-          checkov --framework dockerfile -d . --external-checks-dir pipeline-checks/checkov/checks --check CKV_CUMPLO_1
+          checkov --framework dockerfile -d . --external-checks-dir pipeline-checks/checkov/checks --check CKV_DOCKERSEC_1

@@ -12,7 +12,7 @@ class DockerfileDigestPinned(BaseDockerfileCheck):
     def __init__(self) -> None:
         super().__init__(
             name="Ensure every base image is pinned by digest (@sha256)",
-            id="CKV_CUMPLO_1",
+            id="CKV_DOCKERSEC_1",
             categories=(CheckCategories.SUPPLY_CHAIN,),
             supported_instructions=("FROM",),
         )
