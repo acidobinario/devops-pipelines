@@ -29,6 +29,16 @@ jobs:
       - run: go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
       - run: actionlint -color
 
+  checkov-custom-check:
+    name: Checkov custom check (fixture)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: python3 -m pip install --quiet "checkov==3.4.12"
+      - name: Run CKV_CUMPLO_1 against fixtures/Dockerfile
+        run: checkov --framework dockerfile -d fixtures --external-checks-dir checkov/checks --check CKV_CUMPLO_1
+
   security-wiring:
     name: security.yml wiring test
     uses: ./.github/workflows/security.yml
