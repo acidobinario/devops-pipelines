@@ -45,6 +45,7 @@ jobs:
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version-file: go.mod
+          check-latest: true
           cache: true
 
       - name: Install templ (version pinned in go.mod)
@@ -60,7 +61,13 @@ jobs:
         run: command -v templ >/dev/null && templ generate || echo "no templ, skipping"
 
       - name: Format check
-        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "::error::These files are not gofmt-formatted:"
+            gofmt -d $unformatted
+            exit 1
+          fi
 
       - name: Vet
         run: go vet ./...
