@@ -21,6 +21,11 @@ on:
         default: |
           type=sha,prefix=sha-,format=short
           type=raw,value=latest,enabler={{is_default_branch}}
+      build-args:
+        description: Docker build-args (newline-separated KEY=VALUE)
+        type: string
+        required: false
+        default: ""
     outputs:
       digest:
         description: Digest of the pushed image (sha256:...)
@@ -61,6 +66,7 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          build-args: ${{ inputs.build-args }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
