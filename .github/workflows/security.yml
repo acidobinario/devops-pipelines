@@ -128,4 +128,4 @@ jobs:
         if: needs.detect.outputs.docker == 'true'
         run: |
           python3 -m pip install --quiet "checkov==3.4.12"
-          checkov --framework dockerfile -d . --external-checks-dir pipeline-checks/checkov/checks --check CKV_DOCKERSEC_1
+          checkov --framework dockerfile -d . --skip-path pipeline-checks --external-checks-dir pipeline-checks/checkov/checks --check CKV_DOCKERSEC_1
