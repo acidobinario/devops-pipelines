@@ -65,7 +65,8 @@ jobs:
           unformatted=$(gofmt -l .)
           if [ -n "$unformatted" ]; then
             echo "::error::These files are not gofmt-formatted:"
-            gofmt -d "$unformatted"
+            echo "$unformatted"
+            while IFS= read -r f; do gofmt -d "$f"; done <<< "$unformatted"
             exit 1
           fi
 
